@@ -35,7 +35,7 @@ Cells-PhotoBooth/
   DESIGN.md       architecture, flows, data model, API
   HANDOFF.md      current status + how to continue in a new session/account
   backend/        Spring Boot app
-  frontend/       Vue 3 app (to be created)
+  frontend/       Vue 3 app (Vite, Router, Pinia, Tailwind)
 ```
 
 ## Quick start
@@ -44,8 +44,12 @@ Cells-PhotoBooth/
 # backend (needs PostgreSQL; defaults: localhost:5432/photobooth, user/password photobooth)
 cd backend && mvn spring-boot:run
 
-# frontend (after M0 frontend scaffold)
+# frontend (needs Node 20.19+; dev server on http://localhost:5173, /api proxied to :8080)
 cd frontend && npm install && npm run dev
+
+# frontend tests / production build
+npm test
+npm run build
 ```
 
 Backend settings come from environment variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENAPI_ENABLED`.
@@ -58,4 +62,4 @@ Every feature or milestone step is developed on its own branch (`feature/<short-
 
 ## Status
 
-M0 in progress: backend scaffold created. See `ROADMAP.md` and `HANDOFF.md`.
+M0 in progress: backend scaffold merged, frontend scaffold in review. See `ROADMAP.md` and `HANDOFF.md`.
