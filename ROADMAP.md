@@ -7,9 +7,9 @@ Every feature is developed on its own branch (`feature/<name>`).
 
 - [x] Create git repo, `.gitignore`, `README.md`
 - [x] `backend/`: Spring Boot 3.x, Java 21, Maven; deps: web, validation, data-jpa, security, oauth2-resource-server, flyway, postgresql, actuator, springdoc (written by hand, **build not yet verified**, see HANDOFF.md)
-- [ ] `frontend/`: Vite + Vue 3 + Vue Router + Pinia + Tailwind
-- [ ] Docker Compose for PostgreSQL (dev)
-- [ ] CI: build and test backend and frontend
+- [x] `frontend/`: Vite + Vue 3 + Vue Router + Pinia + Tailwind (written by hand, **install/build not yet verified**, see HANDOFF.md)
+- [x] Docker Compose for PostgreSQL (dev) (`compose.yaml`, not run in the workspace)
+- [x] CI: build and test backend and frontend (`.github/workflows/ci.yml`, GitHub Actions)
 
 ## M1. Booth core in the browser (no backend needed)
 

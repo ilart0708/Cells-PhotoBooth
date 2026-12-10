@@ -34,21 +34,32 @@ Cells-PhotoBooth/
   ROADMAP.md      phases, milestones, checklists
   DESIGN.md       architecture, flows, data model, API
   HANDOFF.md      current status + how to continue in a new session/account
+  compose.yaml    dev PostgreSQL (docker compose up -d)
+  .github/        CI workflow (backend verify, frontend test + build)
   backend/        Spring Boot app
-  frontend/       Vue 3 app (to be created)
+  frontend/       Vue 3 app (Vite, Router, Pinia, Tailwind)
 ```
 
 ## Quick start
 
 ```bash
-# backend (needs PostgreSQL; defaults: localhost:5432/photobooth, user/password photobooth)
+# database (Docker Desktop; PostgreSQL 17 on localhost:5432, db/user/password photobooth)
+docker compose up -d
+
+# backend (uses the database above with no extra config)
 cd backend && mvn spring-boot:run
 
-# frontend (after M0 frontend scaffold)
+# frontend (needs Node 20.19+; dev server on http://localhost:5173, /api proxied to :8080)
 cd frontend && npm install && npm run dev
+
+# frontend tests / production build
+npm test
+npm run build
 ```
 
-Backend settings come from environment variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENAPI_ENABLED`.
+Backend settings come from environment variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `OPENAPI_ENABLED`. To change the dev database credentials or port, copy `.env.example` to `.env` (used by Compose) and set the same values for the backend.
+
+Stop the database with `docker compose down` (data is kept in the `postgres-data` volume; add `-v` to wipe it).
 
 Open `/booth` for the guest screen and `/admin` for the admin panel. See `DESIGN.md` for details.
 
@@ -58,4 +69,4 @@ Every feature or milestone step is developed on its own branch (`feature/<short-
 
 ## Status
 
-M0 in progress: backend scaffold created. See `ROADMAP.md` and `HANDOFF.md`.
+M0 in progress: backend scaffold merged; frontend scaffold (PR #2) and dev infra (Compose + CI) in review. See `ROADMAP.md` and `HANDOFF.md`.
