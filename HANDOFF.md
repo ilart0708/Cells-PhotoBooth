@@ -16,6 +16,7 @@ A web-based photo booth. A real camera (USB webcam or DSLR via HDMI capture card
 - [x] Requirements refined
 - [x] Architecture, flows, data model and API designed (`DESIGN.md`)
 - [x] Roadmap written (`ROADMAP.md`)
+- [x] UI/UX design in Canva, CELLS style (see "Design links")
 - [x] M0 backend scaffold, merged to `main` (PR #1). The user reported `mvn verify` passing locally on Windows after the Docker fix below.
 - [x] M0 frontend scaffold written on `feature/m0-frontend-scaffold`, PR #2 open (NOT install/build-verified yet, see "Known gaps")
 - [x] M0 Docker Compose for PostgreSQL + GitHub Actions CI on `feature/m0-dev-infra` (not run in the workspace; CI on the PR is the first real check)
@@ -60,6 +61,30 @@ A web-based photo booth. A real camera (USB webcam or DSLR via HDMI capture card
 6. **No npm cache in CI** until `frontend/package-lock.json` is committed; then add `cache: npm` and `cache-dependency-path: frontend/package-lock.json` to `setup-node`, and switch backend CI to `./mvnw` once the wrapper exists.
 7. `flyway-database-postgresql` is included because recent Flyway versions need it for PostgreSQL. Remove it if it turns out to be unnecessary.
 
+## Design links (Canva)
+
+- Booth screens, first pass (8 pages): https://canva.link/6vg0i1ybbc9qimt
+- Complete UI/UX set (21 pages: sitemap and flow, foundations, 9 booth screens plus error states, 9 admin modules, responsive notes): https://canva.link/0j3pzumhttqi81u
+- Style source: `CELLS Design System Guide.md` in the claude.ai Project (navy #0E2250, gold #D4AF37, Montserrat + Inter). No Canva brand kit exists; the tokens were passed in the brief.
+- Status: generated, not yet reviewed by the owner. Treat as visual direction, adjust after review.
+
+### Screen to route to Vue view map
+
+| Design page | Route | View |
+|---|---|---|
+| Booth idle | /booth/control | IdleView |
+| Choose background | /booth/control | BackgroundPickerView |
+| Choose timer | /booth/control | TimerPickerView |
+| Countdown (touch) | /booth/control | CountdownView |
+| Pose monitor | /booth/display | DisplayView |
+| Review | /booth/control | ReviewView |
+| Saving, printing, done, errors | /booth/control | DoneView (+ error states) |
+| Admin login | /admin/login | LoginView |
+| Events, event form | /admin/events | EventsView |
+| Backgrounds | /admin/backgrounds | BackgroundsView |
+| Printer, booth settings, devices | /admin/settings | SettingsView |
+| Gallery, photo detail | /admin/gallery | GalleryView |
+
 ## Decisions made
 
 - Stack: Java 21, Spring Boot 3.x, Maven, PostgreSQL, Flyway; Vue 3 (JavaScript, Composition API), Pinia, Vue Router, Tailwind, Vite
@@ -68,6 +93,7 @@ A web-based photo booth. A real camera (USB webcam or DSLR via HDMI capture card
 - Printing runs on the Spring Boot service on the booth PC (ESC/POS), not from the browser.
 - Booth uses a device token; admin uses JWT login.
 - Everything is configured and operated in the web app; only the printer needs the local service.
+- UI/UX designs are made in Canva using the CELLS design system.
 - Software cost is zero; hardware (camera/capture card, thermal printer, monitor, PC, lighting) is the only cost.
 - User confirmed the local development environments are already set up (2026-12-01).
 - Git: every new feature gets its own branch (`feature/<name>`); HANDOFF.md is updated and committed with each branch.
@@ -87,13 +113,15 @@ A web-based photo booth. A real camera (USB webcam or DSLR via HDMI capture card
 4. Must it work fully offline at events?
 5. Layouts: single photo, 3-shot strip, or both?
 6. Database: PostgreSQL on the booth PC, or something lighter?
+7. Canva designs: any screens to change before they are built as Vue components?
 
 ## Next steps
 
 1. Check the CI result on the dev-infra PR. Locally, on `feature/m0-frontend-scaffold`: `cd frontend && npm install && npm test && npm run build`. Commit `package-lock.json` and any fixes, push, merge PR #2.
 2. Locally: `docker compose up -d`, then `cd backend && mvn spring-boot:run`; check `http://localhost:8080/actuator/health` shows `UP`. Merge the dev-infra PR (after PR #2; GitHub shrinks its diff automatically).
 3. Add the Maven wrapper (see Known gaps 2) on a small branch such as `feature/backend-maven-wrapper`, and switch CI to `./mvnw`.
-4. Then M1 (camera, countdown, capture) as a standalone frontend demo, on its own branch.
+4. Owner reviews the Canva designs; then translate them into Tailwind tokens (CELLS colors and fonts) and Vue views.
+5. Then M1 (camera, countdown, capture) as a standalone frontend demo, on its own branch.
 
 ## Prompt to continue in a new session or account
 
@@ -106,4 +134,5 @@ Paste this into the new chat, together with the contents of `README.md`, `DESIGN
 - 2026-12-01: Requirements refined; wrote README, ROADMAP, DESIGN, HANDOFF. No code yet.
 - 2026-12-01 (session 2): Created `feature/m0-backend-scaffold`. Spring Initializr and Maven Central were unreachable from the workspace, so the Spring Boot project was written by hand to match the Initializr output for the M0 dependency list, plus baseline security, ProblemDetail handler, application.yml, module packages and a Testcontainers context test. Docs added to the repo. Not compiled in the workspace; the user later ran `mvn verify` locally and it passed after the Docker/Testcontainers workaround. PR #1 merged.
 - 2026-12-01 (session 2, continued): Created `feature/m0-frontend-scaffold` from `main`. npm was unreachable from the workspace, so the Vite + Vue 3 + Router + Pinia + Tailwind 4 scaffold was written by hand (config, router, API client, settings store, `BigButton`, placeholder views, Vitest smoke tests). Not installed or built; no lockfile.
+- 2026-12-01 / 2026-12-08: Canva designs made (8-page first pass, then the complete 21-page UI/UX set). Recorded in the claude.ai Project copy of HANDOFF; merged into this file on 2026-12-10.
 - 2026-12-10: PR #2 opened for the frontend scaffold. Created `feature/m0-dev-infra` stacked on it: `compose.yaml` (PostgreSQL 17), `.env.example`, root `.gitignore`, GitHub Actions CI (backend verify, frontend test + build). README and ROADMAP updated. npm and Docker are not reachable from the workspace, so nothing was run here; CI is the first check. First CI run: frontend passed (first real npm install/test/build of the scaffold); backend failed on the Testcontainers/Docker 29 issue, fixed by pinning Testcontainers 1.21.4.
