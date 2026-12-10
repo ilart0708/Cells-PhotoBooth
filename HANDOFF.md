@@ -2,10 +2,10 @@
 
 Use this file to continue the project in a new chat, session or account. Update it at the end of every work session and commit it on the feature branch.
 
-Last updated: 2026-12-01
+Last updated: 2026-12-10
 
 Repo: https://github.com/ilart0708/Cells-PhotoBooth
-Current branch: `feature/m0-frontend-scaffold` (backend scaffold is already merged to `main` via PR #1)
+Current branch: `feature/m0-dev-infra` (stacked on `feature/m0-frontend-scaffold`, open as PR #2; backend scaffold merged via PR #1). Merge PR #2 first, then the dev-infra PR.
 
 ## Project in one paragraph
 
@@ -17,8 +17,10 @@ A web-based photo booth. A real camera (USB webcam or DSLR via HDMI capture card
 - [x] Architecture, flows, data model and API designed (`DESIGN.md`)
 - [x] Roadmap written (`ROADMAP.md`)
 - [x] M0 backend scaffold, merged to `main` (PR #1). The user reported `mvn verify` passing locally on Windows after the Docker fix below.
-- [x] M0 frontend scaffold written on `feature/m0-frontend-scaffold` (NOT install/build-verified, see "Known gaps")
-- [ ] M0 Docker Compose for PostgreSQL, CI  <- NEXT
+- [x] M0 frontend scaffold written on `feature/m0-frontend-scaffold`, PR #2 open (NOT install/build-verified yet, see "Known gaps")
+- [x] M0 Docker Compose for PostgreSQL + GitHub Actions CI on `feature/m0-dev-infra` (not run in the workspace; CI on the PR is the first real check)
+- [ ] Verify + merge PR #2 and the dev-infra PR  <- NEXT
+- [ ] M1 booth core (camera, countdown, capture)
 
 ### What exists in `backend/`
 
@@ -42,13 +44,21 @@ A web-based photo booth. A real camera (USB webcam or DSLR via HDMI capture card
 - Tests (Vitest + Vue Test Utils): settings store, `IdleView`, `request()`
 - Scripts: `npm run dev`, `build`, `preview`, `test`
 
+### Dev infra (`feature/m0-dev-infra`)
+
+- `compose.yaml`: `postgres:17-alpine`, db/user/password `photobooth` (same defaults as `application.yml`), port bound to `127.0.0.1:5432`, named volume `postgres-data`, `pg_isready` healthcheck. Overrides via `.env` (template: `.env.example`).
+- Root `.gitignore`: `.env`, IDE and OS files.
+- `.github/workflows/ci.yml`: on push to `main` and on every PR. Job `backend`: Temurin 21, Maven cache, `mvn -B -ntp verify` (Testcontainers uses the runner's Docker). Job `frontend`: Node 22, `npm ci` if a lockfile exists, otherwise `npm install`, then `npm test` and `npm run build`.
+
 ### Known gaps (read before continuing)
 
 1. **The frontend was never installed, built or run.** The cloud workspace cannot reach the npm registry, so the files were written by hand and there is no `package-lock.json`. First thing to do locally: `cd frontend && npm install && npm test && npm run build`, then commit the generated `package-lock.json`. Fix anything it reports. Dependency versions are caret ranges (Vite 7, Vitest 3, Tailwind 4, etc.) that I could not check against the registry.
 2. **No Maven wrapper in the repo.** Run `cd backend && mvn -N wrapper:wrapper` locally and commit `mvnw`, `mvnw.cmd`, `.mvn/wrapper/`. The README quick start uses plain `mvn` until then.
 3. **Testcontainers on newer Docker Desktop fails** with `Could not find a valid Docker environment` (Docker answers the old API version with HTTP 400). Workaround that fixed it on the user's machine: create `~/.docker-java.properties` containing `api.version=1.44`. Longer-term fix: pin a newer Testcontainers in `backend/pom.xml` (`<testcontainers.version>` property, 1.21.4 or later, unverified), then drop the workaround.
 4. **Spring Boot is pinned to 3.5.7** without checking for a newer 3.x or the Boot 4 line. Bump the parent version in `pom.xml` if you want the latest.
-5. `flyway-database-postgresql` is included because recent Flyway versions need it for PostgreSQL. Remove it if it turns out to be unnecessary.
+5. **CI has not run yet.** It runs when the dev-infra PR is opened. Because this branch contains the frontend scaffold, the `frontend` job is the first real `npm install`/test/build. Fix whatever it reports on `feature/m0-frontend-scaffold` (then rebase dev-infra) or directly on dev-infra if it is infra-only.
+6. **No npm cache in CI** until `frontend/package-lock.json` is committed; then add `cache: npm` and `cache-dependency-path: frontend/package-lock.json` to `setup-node`, and switch backend CI to `./mvnw` once the wrapper exists.
+7. `flyway-database-postgresql` is included because recent Flyway versions need it for PostgreSQL. Remove it if it turns out to be unnecessary.
 
 ## Decisions made
 
@@ -80,9 +90,9 @@ A web-based photo booth. A real camera (USB webcam or DSLR via HDMI capture card
 
 ## Next steps
 
-1. Locally, on `feature/m0-frontend-scaffold`: `cd frontend && npm install && npm test && npm run build`. Commit `package-lock.json` and any fixes, push, open a PR, merge.
-2. Locally, add the Maven wrapper (see Known gaps 2) on a small branch such as `feature/backend-maven-wrapper`.
-3. New branch `feature/m0-dev-infra`: Docker Compose for PostgreSQL (matching the `application.yml` defaults), CI for backend and frontend.
+1. Check the CI result on the dev-infra PR. Locally, on `feature/m0-frontend-scaffold`: `cd frontend && npm install && npm test && npm run build`. Commit `package-lock.json` and any fixes, push, merge PR #2.
+2. Locally: `docker compose up -d`, then `cd backend && mvn spring-boot:run`; check `http://localhost:8080/actuator/health` shows `UP`. Merge the dev-infra PR (after PR #2; GitHub shrinks its diff automatically).
+3. Add the Maven wrapper (see Known gaps 2) on a small branch such as `feature/backend-maven-wrapper`, and switch CI to `./mvnw`.
 4. Then M1 (camera, countdown, capture) as a standalone frontend demo, on its own branch.
 
 ## Prompt to continue in a new session or account
@@ -96,3 +106,4 @@ Paste this into the new chat, together with the contents of `README.md`, `DESIGN
 - 2026-12-01: Requirements refined; wrote README, ROADMAP, DESIGN, HANDOFF. No code yet.
 - 2026-12-01 (session 2): Created `feature/m0-backend-scaffold`. Spring Initializr and Maven Central were unreachable from the workspace, so the Spring Boot project was written by hand to match the Initializr output for the M0 dependency list, plus baseline security, ProblemDetail handler, application.yml, module packages and a Testcontainers context test. Docs added to the repo. Not compiled in the workspace; the user later ran `mvn verify` locally and it passed after the Docker/Testcontainers workaround. PR #1 merged.
 - 2026-12-01 (session 2, continued): Created `feature/m0-frontend-scaffold` from `main`. npm was unreachable from the workspace, so the Vite + Vue 3 + Router + Pinia + Tailwind 4 scaffold was written by hand (config, router, API client, settings store, `BigButton`, placeholder views, Vitest smoke tests). Not installed or built; no lockfile.
+- 2026-12-10: PR #2 opened for the frontend scaffold. Created `feature/m0-dev-infra` stacked on it: `compose.yaml` (PostgreSQL 17), `.env.example`, root `.gitignore`, GitHub Actions CI (backend verify, frontend test + build). README and ROADMAP updated. npm and Docker are not reachable from the workspace, so nothing was run here; CI is the first check.
